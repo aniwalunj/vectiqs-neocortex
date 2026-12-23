@@ -150,6 +150,27 @@ class NeocortexManifestAndAgentsTest(unittest.TestCase):
             w, h = read_png_dimensions(logo_path)
             self.assertEqual(w, h, "Logo PNG should be square")
             self.assertGreaterEqual(w, 128, "Logo PNG should be >= 128x128")
+        elif logo_path.suffix.lower() == ".svg":
+            import xml.etree.ElementTree as ET
+            svg_text = logo_path.read_text(encoding="utf-8")
+            elem = ET.fromstring(svg_text)
+            self.assertTrue(elem.tag.endswith("svg"))
+            w = int(float(elem.attrib["width"]))
+            h = int(float(elem.attrib["height"]))
+            self.assertEqual(w, h, "Logo SVG should be square")
+            self.assertGreaterEqual(w, 128, "Logo SVG should be >= 128x128")
+            vb = [float(x) for x in elem.attrib["viewBox"].split()]
+            self.assertEqual(len(vb), 4)
+            self.assertEqual(vb[2], vb[3], "Logo SVG viewBox should be square")
+            self.assertIn("prefers-color-scheme: dark", svg_text)
+            self.assertIn("#000000", svg_text)
+            self.assertIn("#FFFFFF", svg_text)
+            for variant, expected_fill in (("logo-dark.svg", "#000000"), ("logo-light.svg", "#FFFFFF")):
+                vp = ROOT / "assets" / variant
+                self.assertTrue(vp.is_file(), f"Missing variant {variant}")
+                vtxt = vp.read_text(encoding="utf-8")
+                ET.fromstring(vtxt)
+                self.assertIn(expected_fill, vtxt)
 
     def test_mcp_config_non_colliding_server_key(self) -> None:
         cfg = json.loads((ROOT / "mcp_config.json").read_text(encoding="utf-8"))
@@ -296,6 +317,7 @@ class NeocortexManifestAndAgentsTest(unittest.TestCase):
     def test_release_trust_files_and_ci_workflow(self) -> None:
         required_files = [
             "LICENSE",
+            "NOTICE",
             "CHANGELOG.md",
             "SECURITY.md",
             "CONTRIBUTING.md",
@@ -311,8 +333,12 @@ class NeocortexManifestAndAgentsTest(unittest.TestCase):
         lic = (ROOT / "LICENSE").read_text(encoding="utf-8")
         self.assertIn("Apache License", lic)
         self.assertIn("Version 2.0", lic)
-        self.assertIn("BYOL SCOPE NOTICE", lic)
         self.assertIn("Aniket Walunj", lic)
+        self.assertNotIn("BYOL SCOPE NOTICE", lic, "Keep LICENSE pure Apache-2.0 for GitHub SPDX detection; put BYOL notice in NOTICE")
+
+        notice = (ROOT / "NOTICE").read_text(encoding="utf-8")
+        self.assertIn("BYOL SCOPE NOTICE", notice)
+        self.assertIn("Aniket Walunj", notice)
 
         ci = (ROOT / ".github" / "workflows" / "qa.yml").read_text(encoding="utf-8")
         self.assertIn("unittest discover -s tests -v", ci)

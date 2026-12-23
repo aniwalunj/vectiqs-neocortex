@@ -6,7 +6,7 @@ This workspace mirror records the approved Phase 4 plan for **VectIQs Neocortex*
 
 - **Author:** `Aniket Walunj` (`https://vectiqs.com`) in `plugin.json`.
 - **Plugin License:** **Apache-2.0** (zero-IP plugin wrapper only, trademark non-grant in Section 6, explicit BYOL scope notice for VectIQs Engine).
-- **Logo Updates:** Deferred until updated logo files are provided (`assets/logo.png` untouched).
+- **Logo Updates:** Replaced `assets/logo.png` with centered square dual-theme vector `assets/logo.svg` (`prefers-color-scheme` `#000000` / `#FFFFFF`) plus static `assets/logo-dark.svg` and `assets/logo-light.svg` variants from `Small Logo.svg`.
 - **GitHub Auth:** Switched permanently to `aniwalunj` (`gh auth switch --user aniwalunj`).
 - **Two Explicit Exemptions to Zero-Touch Rule:**
   1. `LLM Memory Engine/Website/vectiqs/` — direct updates to `Documentation.tsx`, `SearchIndex.ts`, `public/llms.txt`, and `public/llms-full.txt`.

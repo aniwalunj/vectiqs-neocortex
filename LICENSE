@@ -186,17 +186,3 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
-
--------------------------------------------------------------------------------
-BYOL SCOPE NOTICE (SEPARATE LICENSE FOR VECTIQS ENGINE)
-
-This Apache-2.0 license applies strictly to the zero-IP VectIQs Neocortex
-Google Antigravity plugin wrapper contained in this repository (manifest,
-rules, skills, custom subagent definitions, hook scripts, Settings sidecar UI,
-documentation, and tests).
-
-It grants NO license to the self-hosted VectIQs Engine backend (VectIQs Code,
-VectIQs Omni, or Full Suite Bundle), which is distributed separately under
-BYOL terms — including the Free Startup Grant (<= $1M USD annual gross
-revenue), 14-day evaluation trial, and Commercial / Air-Gapped licenses —
-at https://vectiqs.com.

@@ -70,5 +70,5 @@ VectIQs Neocortex turns a passive VectIQs MCP server connection into an active, 
 - [x] `git archive` verified clean (no `.env`, `.DS_Store`, `Logos & Assets/`, or `__pycache__`).
 - [x] `vectiqs.com/documentation#integration-antigravity-neocortex`, `SearchIndex.ts`, `llms.txt`, and `llms-full.txt` updated.
 - [x] Annotated `v1.0.0` tag and GitHub Release published on `aniwalunj/vectiqs-neocortex`.
-- [ ] Optional: swap in updated dual-theme logo files before Marketplace listing goes live.
+- [x] Dual-theme vector logo (`assets/logo.svg`) + static `logo-dark.svg` / `logo-light.svg` variants bundled.
 - [ ] Submit repository URL via Google Antigravity Plugin Marketplace portal.

@@ -12,7 +12,7 @@
 
 | Component | File(s) | Purpose |
 | :--- | :--- | :--- |
-| Manifest | `plugin.json` | Strict Antigravity metadata + `assets/logo.png` (281×281 padded transparent PNG) |
+| Manifest | `plugin.json` | Strict Antigravity metadata + dual-theme vector `assets/logo.svg` (256×256 padded square, auto-switches `#000000` / `#FFFFFF` via `prefers-color-scheme`; standalone `logo-dark.svg` & `logo-light.svg` also included) |
 | MCP Bridge | `mcp_config.json` | Connects `vectiqs mcp` (`vectiqs-neocortex` — 10–12 VectIQs tools depending on CLI build; uses `vectiqs_query_layer` directly for `documentation` & `conversation_stream`) |
 | Mandatory Rules | `rules/AGENTS.md` | Always-on 7-pillar contract, edition-truth precedence, write & secret hygiene, specialist delegation table |
 | Skills (4) | `skills/*/SKILL.md` | `neocortex-memory-ops` (+ schema ref), `neocortex-version-sync`, `neocortex-spec-and-adr-audit`, `neocortex-onboarding` |
@@ -48,7 +48,7 @@
    - Headless/manual fallback: edit `~/.gemini/antigravity/plugin_data/vectiqs-neocortex/config.json` directly or set `NEOCORTEX_GUARD_MODE`.
 
 ### Updating the Logo
-`assets/logo.png` is generated from `Logos & Assets/Small Logo_Dark.png` (centered on a 281×281 transparent square with ~10% margin so Antigravity doesn't crop it). To replace it later (for example, with a dual-theme or white-stroke variant for dark UI themes), swap `assets/logo.png` (or `assets/logo.svg`) and update `"logo"` in `plugin.json`.
+`assets/logo.svg` is a centered, square, pure-vector SVG (`256×256`, `viewBox="0 0 220 220"`, ~10% margin) that switches automatically between `#000000` (light themes) and `#FFFFFF` (dark themes) via `@media (prefers-color-scheme: dark)`. Standalone static variants are also bundled at `assets/logo-dark.svg` (for light backgrounds) and `assets/logo-light.svg` (for dark backgrounds).
 
 ---
 

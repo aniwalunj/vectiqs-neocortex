@@ -24,6 +24,6 @@ __pycache__/
 # UI build artifacts (if rebuilding ui/settings.html)
 node_modules/
 
-# Raw design source files (compiled asset lives at assets/logo.png)
+# Raw design source files (active asset lives at assets/logo.svg)
 Logos & Assets/
 
