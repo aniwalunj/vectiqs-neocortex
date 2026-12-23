@@ -3,6 +3,13 @@
 All notable changes to **VectIQs Neocortex** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-23
+
+### Fixed
+- Shortened MCP server key in `mcp_config.json` from `vectiqs-neocortex` to `mem` (`mcp_vectiqs-neocortex_mem_`, 26 chars) so all 12 VectIQs tools stay safely under Antigravity's 64-character limit (`agy plugin validate --strict` passes with zero warnings).
+- Replaced `assets/logo.png` with centered square dual-theme vector `assets/logo.svg` (`prefers-color-scheme` `#000000` / `#FFFFFF`) plus standalone `logo-dark.svg` and `logo-light.svg` variants.
+- Replaced `LICENSE` with verbatim canonical Apache-2.0 text and moved the BYOL scope notice into `NOTICE` for clean SPDX `Apache-2.0` detection on GitHub.
+
 ## [1.0.0] - 2026-12-23
 
 ### Added

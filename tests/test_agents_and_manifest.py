@@ -133,7 +133,7 @@ class NeocortexManifestAndAgentsTest(unittest.TestCase):
         unknown = set(manifest.keys()) - ALLOWED_PLUGIN_FIELDS
         self.assertEqual(unknown, set(), f"Unknown top-level plugin.json keys: {unknown}")
         self.assertEqual(manifest["name"], "vectiqs-neocortex")
-        self.assertEqual(manifest["version"], "1.0.0")
+        self.assertEqual(manifest["version"], "1.0.1")
         author = manifest.get("author")
         self.assertEqual(author, {"name": "Aniket Walunj", "url": "https://vectiqs.com"})
 
