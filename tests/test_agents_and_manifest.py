@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import io
 import json
 import re
 import struct
+import subprocess
+import tarfile
 import unittest
 from pathlib import Path
 from typing import Any, Dict, Tuple
@@ -130,7 +133,9 @@ class NeocortexManifestAndAgentsTest(unittest.TestCase):
         unknown = set(manifest.keys()) - ALLOWED_PLUGIN_FIELDS
         self.assertEqual(unknown, set(), f"Unknown top-level plugin.json keys: {unknown}")
         self.assertEqual(manifest["name"], "vectiqs-neocortex")
-        self.assertEqual(manifest["version"], "0.3.0")
+        self.assertEqual(manifest["version"], "1.0.0")
+        author = manifest.get("author")
+        self.assertEqual(author, {"name": "Aniket Walunj", "url": "https://vectiqs.com"})
 
         prompts = manifest.get("suggestedPrompts")
         self.assertIsInstance(prompts, list)
@@ -287,6 +292,49 @@ class NeocortexManifestAndAgentsTest(unittest.TestCase):
         self.assertNotIn("Query via `vectiqs_get_conversation_stream`", layer_ref)
         audit_skill = (ROOT / "skills" / "neocortex-spec-and-adr-audit" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("vectiqs_query_layer", audit_skill)
+
+    def test_release_trust_files_and_ci_workflow(self) -> None:
+        required_files = [
+            "LICENSE",
+            "CHANGELOG.md",
+            "SECURITY.md",
+            "CONTRIBUTING.md",
+            ".github/workflows/qa.yml",
+            "docs/marketplace-submission.md",
+            "docs/phase-4-plan.md",
+        ]
+        for rel in required_files:
+            path = ROOT / rel
+            self.assertTrue(path.is_file(), f"Missing release file: {rel}")
+            self.assertGreater(path.stat().st_size, 50, f"Release file unexpectedly tiny: {rel}")
+
+        lic = (ROOT / "LICENSE").read_text(encoding="utf-8")
+        self.assertIn("Apache License", lic)
+        self.assertIn("Version 2.0", lic)
+        self.assertIn("BYOL SCOPE NOTICE", lic)
+        self.assertIn("Aniket Walunj", lic)
+
+        ci = (ROOT / ".github" / "workflows" / "qa.yml").read_text(encoding="utf-8")
+        self.assertIn("unittest discover -s tests -v", ci)
+        self.assertIn("main.mjs", ci)
+
+    def test_git_archive_excludes_dev_junk(self) -> None:
+        if not (ROOT / ".git").exists():
+            self.skipTest("not a git checkout")
+        proc = subprocess.run(
+            ["git", "-C", str(ROOT), "archive", "--format=tar", "HEAD"],
+            capture_output=True,
+            check=True,
+        )
+        with tarfile.open(fileobj=io.BytesIO(proc.stdout), mode="r:") as tf:
+            names = tf.getnames()
+        for name in names:
+            parts = Path(name).parts
+            self.assertNotIn("Logos & Assets", parts, f"Raw design asset leaked: {name}")
+            self.assertNotIn("__pycache__", parts, f"Bytecode leaked: {name}")
+            self.assertFalse(name.endswith(".DS_Store"), f".DS_Store leaked: {name}")
+            base = Path(name).name
+            self.assertFalse(base == ".env" or (base.startswith(".env.") and base != ".env.example"), f"Env file leaked: {name}")
 
     def test_zero_ip_imports_and_no_secrets_in_plugin_repo(self) -> None:
         skip_dirs = {".git", "__pycache__", "Logos & Assets"}

@@ -1,13 +1,14 @@
-# VectIQs Neocortex (`v0.3.0`)
+# VectIQs Neocortex (`v1.0.0`)
 
-**VectIQs Neocortex** is the official, free-to-install **Google Antigravity plugin** that turns a passive VectIQs MCP connection into an **active, edition-aware, 7-pillar engineering memory system**—complete with deterministic lifecycle hooks, specialist custom subagents, and a native **Neocortex Settings** sidecar panel.
+**VectIQs Neocortex** is the official, free-to-install **Google Antigravity plugin** that turns a passive VectIQs MCP connection into an **active, edition-aware, 7-pillar engineering memory system**—complete with deterministic lifecycle hooks, 3 read-only specialist subagents, and a native **Neocortex Settings** sidecar panel.
 
-> **Bring Your Own License (BYOL) · Zero IP:** This plugin contains **zero** VectIQs engine source code, extraction logic, or database schemas. It connects to your running self-hosted VectIQs Engine v1.0.0 (`http://127.0.0.1:8765`).
-> Need a license? Get a **Free Startup Grant** (≤ \$1M USD annual revenue), **14-day evaluation trial**, or **Commercial / Air-Gapped license** at **https://vectiqs.com**.
+> **Bring Your Own License (BYOL) · Zero IP · Apache-2.0 Wrapper:** This plugin contains **zero** VectIQs engine source code, extraction logic, or database schemas. It connects to your running self-hosted VectIQs Engine (`http://127.0.0.1:8765`).
+> Need a license? Get a **Free Startup Grant** (≤ \$1M USD annual revenue), **14-day free evaluation trial**, or **Commercial / Air-Gapped license** at **https://vectiqs.com**.
+> Docs: **https://vectiqs.com/documentation#integration-antigravity-neocortex** · License: [Apache-2.0](./LICENSE) · [Changelog](./CHANGELOG.md) · [Security](./SECURITY.md) · [Contributing](./CONTRIBUTING.md)
 
 ---
 
-## What's Included (`v0.3.0` — Phases 1 + 2 + 3 + Settings Sidecar)
+## What's Included (`v1.0.0` — Marketplace Release)
 
 | Component | File(s) | Purpose |
 | :--- | :--- | :--- |
@@ -137,12 +138,26 @@ All 3 agents ship as subagent-only (`subagent: true`, `mainAgent: false`) with r
 ```bash
 python3 -m unittest discover -s tests -v
 node --check sidecars/neocortex-settings/main.mjs
+node -e "const fs=require('fs'),h=fs.readFileSync('sidecars/neocortex-settings/index.html','utf8'),m=h.match(/<script>([\s\S]*?)<\/script>/); if(!m) process.exit(1); new Function(m[1]); console.log('INDEX_HTML_JS_OK');"
 ```
 
 ---
 
-## Roadmap
+## Troubleshooting
 
-- **Phase 2 (`v0.2.0`) — Complete:** Deterministic hooks, caching, `ask`/`deny`/`turbo` modes, and native UI sidecar (`sidecars/neocortex-settings/`).
-- **Phase 3 (`v0.3.0`) — Complete:** Specialist `agents/` (`architecture-auditor.md`, `memory-librarian.md`, `regression-detective.md`), automated cross-edition QA matrix (Code / Omni / Bundle / Offline + degraded states), and live read-only QA runbook (`docs/phase-3-qa-matrix.md`).
-- **Phase 4 (`v1.0.0`):** Dual-theme logo polish (optional), Marketplace submission, and `vectiqs.com` docs integration.
+- **Engine offline (`127.0.0.1:8765`):** Hooks fail open silently and inject one calm notice. Start your engine with `python run.py` or grab a Free Startup Grant / 14-day trial at **https://vectiqs.com**.
+- **Duplicate VectIQs MCP tools:** Remove any standalone `"vectiqs"` entry from `~/.gemini/config/mcp_config.json` when enabling Neocortex so tools don't appear twice.
+- **10 vs. 12 MCP tools visible:** If Antigravity's cached MCP schema folder shows 10 tools instead of 12, refresh/restart the `vectiqs-neocortex` MCP server. All Neocortex rules, skills, and agents call `vectiqs_query_layer` directly for `documentation` and `conversation_stream`, so both environments work identically.
+- **`vectiqs_status` edition mismatch on older CLI builds:** Earlier VectIQs v1.0.0 builds read local `CURRENT_EDITION`; Neocortex trusts the running engine's `/api/v1/config` flags (`SessionStart` banner) first. Update your VectIQs engine/CLI (`_tool_vectiqs_status` now reads `/api/v1/config` directly).
+- **Windows:** Replace `python3` with `python` in `hooks.json` if `python3` isn't on `PATH`.
+
+---
+
+## Release History & Status
+
+- **`v1.0.0` (Current — GA):** Marketplace launch package (`Apache-2.0`, `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`, GitHub Actions CI, `docs/marketplace-submission.md`), `author: Aniket Walunj`, `vectiqs.com/documentation` integration, and companion `vectiqs_status` `/api/v1/config` fix.
+- **`v0.3.0`:** Specialist subagents (`architecture-auditor`, `memory-librarian`, `regression-detective`), cross-edition QA matrix, glob/cache hardening, and live read-only QA runbook.
+- **`v0.2.0`:** Deterministic lifecycle hooks, caching, `ask`/`deny`/`turbo` modes, and native UI sidecar (`sidecars/neocortex-settings/`).
+- **`v0.1.0`:** Zero-IP plugin cockpit (`plugin.json`, `mcp_config.json`, `rules/AGENTS.md`, 4 skills).
+
+See [CHANGELOG.md](./CHANGELOG.md) for full details and [docs/marketplace-submission.md](./docs/marketplace-submission.md) for listing metadata.

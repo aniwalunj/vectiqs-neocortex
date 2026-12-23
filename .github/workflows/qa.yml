@@ -1,0 +1,46 @@
+name: Neocortex QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run unittest suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Check sidecar JS syntax
+        run: |
+          node --check sidecars/neocortex-settings/main.mjs
+          node -e "const fs=require('fs'),h=fs.readFileSync('sidecars/neocortex-settings/index.html','utf8'),m=h.match(/<script>([\s\S]*?)<\/script>/); if(!m) process.exit(1); new Function(m[1]); console.log('INDEX_HTML_JS_OK');"
+
+      - name: Validate JSON manifests
+        run: |
+          python3 -m json.tool plugin.json > /dev/null
+          python3 -m json.tool mcp_config.json > /dev/null
+          python3 -m json.tool hooks.json > /dev/null
+          python3 -m json.tool sidecars/neocortex-settings/sidecar.json > /dev/null

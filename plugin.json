@@ -1,7 +1,11 @@
 {
   "name": "vectiqs-neocortex",
   "displayName": "VectIQs Neocortex",
-  "version": "0.3.0",
+  "version": "1.0.0",
+  "author": {
+    "name": "Aniket Walunj",
+    "url": "https://vectiqs.com"
+  },
   "logo": "assets/logo.png",
   "description": "Active multi-layer memory cockpit for VectIQs with deterministic lifecycle hooks and 3 specialist subagents: enforces ADRs, locked versions, specs, directives, service registries, bug recall, and a shared subagent timeline. Requires a running VectIQs engine (BYOL).",
   "homepage": "https://vectiqs.com",
