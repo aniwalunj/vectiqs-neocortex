@@ -12,7 +12,12 @@ import _common  # noqa: E402
 
 
 def _collect_rules(cache: Dict, cfg: Dict) -> List[Dict[str, str]]:
-    rules: List[Dict[str, str]] = list(cache.get("guardRules") or [])
+    raw_rules = cache.get("guardRules")
+    rules: List[Dict[str, str]] = (
+        [r for r in raw_rules if isinstance(r, dict)]
+        if isinstance(raw_rules, list)
+        else []
+    )
     for pat in cfg.get("extraPathPatterns") or []:
         rules.append(
             {

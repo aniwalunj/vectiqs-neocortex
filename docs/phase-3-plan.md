@@ -7,7 +7,7 @@ This workspace mirror records the approved Phase 3 plan for **VectIQs Neocortex*
 - **Strict zero-modification boundary:** Zero changes to `LLM Memory Engine/` (`vectiqs/`, `vectiqs-code/`, `vectiqs-omni/`) or `/Users/aniket/miniforge3/bin/vectiqs`.
 - **Zero live DB writes during QA:** Live checks against `127.0.0.1:8765` are strictly read-only. All mutation and cross-edition scenarios run against an isolated mock HTTP server in `tests/test_cross_edition_qa.py`.
 - **Legacy files preserved:** `scripts/settings_app_server.py` and `ui/settings.html` remain untouched for backwards test compatibility.
-- **Subagent-only visibility:** All 3 custom agents declare `subagent: true`, `mainAgent: false`, and `tools: [read_file, run_command, call_mcp_tool]` (zero `edit_file` / `write_file`).
+- **Subagent-only visibility:** All 3 custom agents declare `subagent: true`, `mainAgent: false`, and `tools: [read_file, run_command]` (zero `edit_file` / `write_file`; do not list `call_mcp_tool` — Antigravity injects MCP access via `mcp_servers`).
 - **10/12-tool robustness:** Agents call `vectiqs_query_layer` directly for `documentation` and `conversation_stream` so they work reliably on both 10-tool and 12-tool `vectiqs mcp` builds.
 - **Edition-truth precedence:** Trust the `SessionStart` banner (running HTTP engine `/api/v1/config` flags) over `vectiqs_status` (upstream VectIQs CLI reads local `CURRENT_EDITION`); emit a `WARN` whenever they disagree.
 

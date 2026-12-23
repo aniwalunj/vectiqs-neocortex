@@ -30,7 +30,7 @@ Query the relevant layer **before** planning, editing, integrating, or guessing:
 Whenever spawning a subagent for non-trivial work, include in its briefing:
 - The workspace `conversation_id` and active VectIQs edition (or offline status).
 - Any standing `directive` constraints and relevant active `decision` ADRs (if Omni/Bundle or applicable).
-- Instruction to call `vectiqs_get_timeline` before starting and log **one** verified milestone, fix, or blocker to `timeline` upon completion (never mid-edit spam).
+- Instruction to call `vectiqs_get_timeline` before starting and log **one** verified milestone, fix, or blocker to `timeline` upon completion (never mid-edit spam) — **unless** the subagent is strictly read-only (such as `architecture-auditor` or `regression-detective`, which return proposals/draft payloads to the parent instead of writing).
 
 ## 4. Write Hygiene (Structured Fast-Path)
 

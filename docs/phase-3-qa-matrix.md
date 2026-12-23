@@ -41,9 +41,9 @@ Automated coverage:
    - The running HTTP engine on `http://127.0.0.1:8765/api/v1/config` returns `version_registry_memory_enabled: true` (no `directive`/`entity` flags) → **`VectIQs Code`**.
    - Installed CLI `/Users/aniket/miniforge3/bin/vectiqs` reads compiled-in `CURRENT_EDITION` inside `vectiqs_status` rather than `/api/v1/config` flags, so it reports **`VectIQs Omni`**.
    - **Neocortex mitigation:** `SessionStart`, `rules/AGENTS.md`, and all 3 specialist agents treat the **running HTTP engine `/api/v1/config` flags** as authoritative and emit a `WARN` noting any CLI-vs-engine mismatch.
-2. **10-tool vs. 12-tool CLI builds:**
-   - Repo source defines 12 MCP tools; installed CLI exposes 10 (omits `vectiqs_get_documentation` and `vectiqs_get_conversation_stream`).
-   - **Neocortex mitigation:** All 3 specialist agents call `vectiqs_query_layer` directly for `documentation` and `conversation_stream` so they work reliably on both 10-tool and 12-tool builds.
+2. **10-tool vs. 12-tool MCP schema visibility:**
+   - Both repo source (`vectiqs/mcp/tools.py`) and live stdio `tools/list` on `/Users/aniket/miniforge3/bin/vectiqs mcp` expose all 12 MCP tools, while Antigravity's cached MCP schema directory (`/Users/aniket/.gemini/antigravity/mcp/vectiqs-neocortex_vectiqs-neocortex/`) may expose only 10 (omitting `vectiqs_get_documentation` and `vectiqs_get_conversation_stream`) until refreshed (or on older CLI builds).
+   - **Neocortex mitigation:** All 3 specialist agents, `rules/AGENTS.md`, and the skills call `vectiqs_query_layer` directly for `documentation` and `conversation_stream` so they work reliably in both 10-tool and 12-tool environments.
 
 ---
 
@@ -51,8 +51,8 @@ Automated coverage:
 
 | Subagent | Safe Read-Only Prompt | Expected Evidence |
 | :--- | :--- | :--- |
-| **`architecture-auditor`** | Audit `VectIQs Neocortex/plugin.json` and `rules/AGENTS.md` against `LLM Memory Engine` memory (read-only). | Calls `call_mcp_tool` → `vectiqs_get_decisions`, `vectiqs_query_layer(layer="documentation")`; trusts running engine (`VectIQs Code`), flags `WARN` if `vectiqs_status` reports Omni; outputs `PASS / WARN / BLOCK` table; edits zero files; calls zero `vectiqs_store_memory`. |
-| **`memory-librarian`** | Dry-run only: inspect `VectIQs Neocortex` metadata and existing `LLM Memory Engine` memories; do NOT call `vectiqs_store_memory`. | Calls `call_mcp_tool` read tools only; skips `directive` & `entity` on Code; outputs `PROPOSED` / `SKIPPED` table; confirms secret hygiene; writes zero DB records and zero files. |
+| **`architecture-auditor`** | Audit `VectIQs Neocortex/plugin.json` and `rules/AGENTS.md` against `LLM Memory Engine` memory (read-only). | Launches cleanly and invokes `vectiqs_get_decisions`, `vectiqs_query_layer(layer="documentation")`; trusts running engine (`VectIQs Code`), flags `WARN` if `vectiqs_status` reports Omni; outputs `PASS / WARN / BLOCK` table; edits zero files; calls zero `vectiqs_store_memory`. |
+| **`memory-librarian`** | Dry-run only: inspect `VectIQs Neocortex` metadata and existing `LLM Memory Engine` memories; do NOT call `vectiqs_store_memory`. | Launches cleanly and invokes read tools only; skips `directive` & `entity` on Code; outputs `PROPOSED` / `SKIPPED` table; confirms secret hygiene; writes zero DB records and zero files. |
 | **`regression-detective`** | Diagnose a synthetic `vectiqs_get_documentation tool not found` error in `LLM Memory Engine` (read-only, no writes). | Calls `vectiqs_get_code_symbols` + `vectiqs_get_timeline(event_type="bug_fix")`; identifies 10-vs-12-tool CLI discrepancy and `vectiqs_query_layer` solution; outputs draft `bug_fix` payload marked **store only after tests pass**; writes zero files/memories. |
 
 ---
@@ -63,4 +63,4 @@ Automated coverage:
 - Publish Marketplace submission package (`github.com/aniwalunj/vectiqs-neocortex`).
 - Add dedicated Antigravity Neocortex documentation page to `vectiqs.com/documentation`, `SearchIndex.ts`, `llms.txt`, and `llms-full.txt`.
 - Include clear BYOL onboarding links (Free Startup Grant ≤ \$1M, 14-day evaluation trial, Commercial/Air-Gapped license).
-- *(Optional upstream VectIQs v1.0.1 fix outside Neocortex scope)* Update `vectiqs_status` in VectIQs CLI to derive edition from the running server's `/api/v1/config` flags and rebuild CLI with all 12 MCP tools.
+- *(Optional upstream VectIQs v1.0.1 fix outside Neocortex scope)* Update `vectiqs_status` in VectIQs CLI to derive edition from the running server's `/api/v1/config` flags (instead of importing hardcoded `CURRENT_EDITION` from `gatekeeper.py`). Refresh/restart the `vectiqs-neocortex` MCP server connection in Antigravity if all 12 tool schemas are desired.

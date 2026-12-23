@@ -14,7 +14,7 @@ Prevents deprecated-API hallucinations by keeping `version_registry` synchronize
 
 ## 1. Edition Precondition
 
-1. Confirm the active edition via the `SessionStart` banner or `vectiqs_status`.
+1. Confirm the active edition via the `SessionStart` banner (authoritative `/api/v1/config` flags; trust it over `vectiqs_status` if they disagree) or `vectiqs_status` when no banner is present.
 2. If running **VectIQs Omni** (no `version_registry` layer), **skip this workflow gracefully** and notify the user once.
 3. If offline, stop calmly without throwing errors.
 

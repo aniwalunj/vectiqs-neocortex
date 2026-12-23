@@ -14,6 +14,17 @@ import { SidecarApp, Response } from 'sidecar_sdk';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const VALID_GUARD_MODES = ['ask', 'deny', 'turbo'];
+
+function readPluginVersion() {
+  try {
+    const manifest = JSON.parse(readFileSync(join(__dirname, '..', '..', 'plugin.json'), 'utf-8'));
+    return typeof manifest?.version === 'string' && manifest.version.trim() ? manifest.version.trim() : '0.3.0';
+  } catch {
+    return '0.3.0';
+  }
+}
+
+const PLUGIN_VERSION = readPluginVersion();
 const CORE_LAYERS = ['decision', 'code', 'timeline', 'documentation', 'conversation_stream'];
 const DEFAULT_CONFIG = {
   guardMode: 'ask',
@@ -257,7 +268,7 @@ async function buildState(dataDir) {
     guardModeEnvOverride: envOverride,
     engine,
     cache: { dataDir, workspaces, sessionStateFiles },
-    version: '0.2.0',
+    version: PLUGIN_VERSION,
   };
 }
 
@@ -289,6 +300,7 @@ app.api('/api/state', async () => {
 }, 'GET');
 
 app.api('/api/save', async (data) => {
+  const body = data && typeof data === 'object' && !Array.isArray(data) ? data : {};
   const allowedKeys = [
     'guardMode',
     'stopEditThreshold',
@@ -298,7 +310,7 @@ app.api('/api/save', async (data) => {
   ];
   const updates = {};
   for (const key of allowedKeys) {
-    if (Object.prototype.hasOwnProperty.call(data, key)) updates[key] = data[key];
+    if (Object.prototype.hasOwnProperty.call(body, key)) updates[key] = body[key];
   }
   if ('guardMode' in updates) {
     const mode = String(updates.guardMode || '').trim().toLowerCase();

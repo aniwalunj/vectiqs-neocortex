@@ -16,7 +16,7 @@ Produces an evidence-backed compliance matrix before high-impact code changes sh
 ## 1. Establish Audit Scope & Edition
 
 1. Identify the target scope: a proposed plan, a specific list of changed files, or `git diff --stat` / `git diff`.
-2. Check the active edition via the `SessionStart` banner or `vectiqs_status` and confirm the workspace `conversation_id`.
+2. Check the active edition via the `SessionStart` banner (authoritative — derived from the running engine's `/api/v1/config` flags; if `vectiqs_status` disagrees, trust the banner and log a `WARN`) or `vectiqs_status` when no banner is present, and confirm the workspace `conversation_id`.
 3. If the engine is offline, state that memory-backed audit checks are unavailable and perform only static secret/drift checks.
 
 ## 2. Query Relevant Active Layers
@@ -24,7 +24,7 @@ Produces an evidence-backed compliance matrix before high-impact code changes sh
 Issue targeted queries matching the domains touched by the change (skip unavailable layers gracefully):
 
 - **Pillar 1 — ADRs (all editions):** `vectiqs_get_decisions` with the affected component/topic.
-- **Pillar 7 — Specs & API Contracts (all editions):** `vectiqs_get_documentation` for affected routes, payloads, schemas, or policies.
+- **Pillar 7 — Specs & API Contracts (all editions):** `vectiqs_query_layer` with `layer: "documentation"` for affected routes, payloads, schemas, or policies (works on both 10-tool and 12-tool CLI builds; `vectiqs_get_documentation` is an optional alias on 12-tool builds).
 - **Pillar 5 — Directives (*Omni & Bundle only*):** `vectiqs_directives` for standing rules, forbidden paths, and coding constraints.
 - **Pillar 6 — Service Registry (*Omni & Bundle only*):** `vectiqs_entity_graph` for external SDKs, cloud providers, accounts, environments, and limits.
 - **Pillar 3 — Locked Versions (*Code & Bundle only*):** `vectiqs_version_matrix` for imported frameworks, SDKs, or runtime features.

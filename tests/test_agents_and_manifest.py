@@ -60,6 +60,7 @@ VECTIQS_IMPORT_RE = re.compile(r"^\s*(?:from\s+vectiqs(?:\.|\s+import)|import\s+
 
 def parse_frontmatter(text: str) -> Tuple[Dict[str, Any], str]:
     """Pure-stdlib YAML frontmatter parser for simple scalars, folded blocks, and lists."""
+    text = text.replace("\r\n", "\n")
     if not text.startswith("---\n"):
         return {}, text
     end = text.find("\n---\n", 4)
@@ -95,7 +96,7 @@ def parse_frontmatter(text: str) -> Tuple[Dict[str, Any], str]:
             items = []
             i += 1
             while i < len(lines) and lines[i].lstrip().startswith("- "):
-                items.append(lines[i].lstrip()[2:].strip())
+                items.append(lines[i].lstrip()[2:].strip().strip("\"'"))
                 i += 1
             data[key] = items
             continue
@@ -228,8 +229,9 @@ class NeocortexManifestAndAgentsTest(unittest.TestCase):
 
                 tools = fm.get("tools")
                 self.assertIsInstance(tools, list)
-                self.assertIn("call_mcp_tool", tools)
                 self.assertIn("read_file", tools)
+                self.assertIn("run_command", tools)
+                self.assertNotIn("call_mcp_tool", tools, "call_mcp_tool is not a valid subagent registry component")
                 self.assertEqual(set(tools) & FORBIDDEN_WRITE_TOOLS, set())
 
                 body_low = body.lower()
@@ -264,6 +266,27 @@ class NeocortexManifestAndAgentsTest(unittest.TestCase):
         self.assertIn("vectiqs_get_code_symbols", detective_body)
         self.assertIn("bug_fix", detective_body)
         self.assertIn("store only after tests pass", detective_body.lower())
+
+        # Ensure agents use the live namespaced MCP server key and never stale un-namespaced text
+        for path in agent_files:
+            body = path.read_text(encoding="utf-8")
+            self.assertNotIn("from server `vectiqs-neocortex`", body, path.name)
+            self.assertNotIn("on server `vectiqs-neocortex`", body, path.name)
+
+    def test_no_stale_version_or_12_tool_only_skill_calls(self) -> None:
+        # Sidecar backend reads plugin.json dynamically instead of hardcoding 0.2.0
+        main_mjs = (ROOT / "sidecars" / "neocortex-settings" / "main.mjs").read_text(encoding="utf-8")
+        self.assertNotIn("version: '0.2.0'", main_mjs)
+        self.assertIn("readPluginVersion()", main_mjs)
+
+        # Skills must use vectiqs_query_layer as primary call for documentation & conversation_stream
+        mem_ops = (ROOT / "skills" / "neocortex-memory-ops" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("`vectiqs_get_documentation`", mem_ops)
+        self.assertNotIn("`vectiqs_get_conversation_stream`", mem_ops)
+        layer_ref = (ROOT / "skills" / "neocortex-memory-ops" / "references" / "layer-schemas.md").read_text(encoding="utf-8")
+        self.assertNotIn("Query via `vectiqs_get_conversation_stream`", layer_ref)
+        audit_skill = (ROOT / "skills" / "neocortex-spec-and-adr-audit" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("vectiqs_query_layer", audit_skill)
 
     def test_zero_ip_imports_and_no_secrets_in_plugin_repo(self) -> None:
         skip_dirs = {".git", "__pycache__", "Logos & Assets"}

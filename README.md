@@ -111,7 +111,7 @@ vectiqs watch "/path/to/your/repo" --conversation-id "your-repo"
 
 ## Specialist Subagents (`v0.3.0`)
 
-All 3 agents ship as subagent-only (`subagent: true`, `mainAgent: false`) with read-only workspace permissions plus `call_mcp_tool` (no `edit_file` / `write_file`).
+All 3 agents ship as subagent-only (`subagent: true`, `mainAgent: false`) with read-only workspace permissions (`read_file`, `run_command`; no `edit_file` / `write_file`). MCP server access is injected automatically by Antigravity (`mcp_servers` prompt section; do **not** put `call_mcp_tool` in `tools:` because it is not a subagent registry component).
 
 | Agent | Role |
 | :--- | :--- |
@@ -120,7 +120,7 @@ All 3 agents ship as subagent-only (`subagent: true`, `mainAgent: false`) with r
 | `regression-detective` | Cross-references stack traces against `code` symbols and `timeline` (`bug_fix`) before proposing a minimal fix and draft post-verification `bug_fix` payload. |
 
 > **CLI vs. Engine Compatibility Notes:**
-> - **10–12 MCP tools:** Some installed `vectiqs` CLI builds omit `vectiqs_get_documentation` and `vectiqs_get_conversation_stream`. All Neocortex subagents call `vectiqs_query_layer` directly for those two layers so they work reliably on every build.
+> - **10–12 MCP tools:** Older CLI builds or stale Antigravity MCP schema caches may expose only 10 tools (omitting `vectiqs_get_documentation` and `vectiqs_get_conversation_stream`) even when `vectiqs mcp` emits all 12 over `tools/list`. All Neocortex rules, skills, and subagents call `vectiqs_query_layer` directly for those two layers so they work reliably in both environments.
 > - **Edition-truth precedence:** `vectiqs_status` in VectIQs CLI v1.0.0 reads the local CLI package's `CURRENT_EDITION` rather than `/api/v1/config`. Neocortex treats the `SessionStart` banner (from the running HTTP engine's `/api/v1/config` flags) as authoritative and logs a `WARN` if they disagree.
 
 ## Hook Design & Fail-Open Guarantee

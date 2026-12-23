@@ -33,6 +33,8 @@ def main() -> None:
 
         status = _common.probe_engine_status(timeout=0.3)
         prev_cache = _common.load_workspace_cache(data_dir, workspace_id)
+        prev_rules = prev_cache.get("guardRules")
+        safe_prev_rules = [r for r in prev_rules if isinstance(r, dict)] if isinstance(prev_rules, list) else []
 
         # Reset per-conversation tracking state cleanly at session start.
         _common.save_conv_state(
@@ -58,7 +60,7 @@ def main() -> None:
                 "online": False,
                 "baseUrl": status["baseUrl"],
                 "checkedAt": status["checkedAt"],
-                "guardRules": prev_cache.get("guardRules", []),
+                "guardRules": safe_prev_rules,
             }
             _common.save_workspace_cache(data_dir, workspace_id, cache_obj)
             msg = (
@@ -71,7 +73,7 @@ def main() -> None:
             return
 
         # Best-effort cache refresh for deterministic PreToolUse guard rules.
-        guard_rules = prev_cache.get("guardRules", [])
+        guard_rules = list(safe_prev_rules)
         cache_refreshed = False
         extract_status, extract_data = _common.http_post_json(
             f"{status['baseUrl']}/v1/memory/extract",

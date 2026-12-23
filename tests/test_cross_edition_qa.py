@@ -409,6 +409,33 @@ class CrossEditionQAMatrixTest(unittest.TestCase):
         py_outputs = [_common.detect_edition_from_config(c) for c in cases]
         self.assertEqual(js_outputs, py_outputs)
 
+    def test_corrupted_guard_rules_type_fails_open(self) -> None:
+        # Simulate corrupted cache where guardRules is a dict or string instead of list
+        for bad_val in ({"a": 1}, "corrupted", 123, [None, "bad", {"kind": "path", "pattern": "vendor/"}]):
+            with self.subTest(bad_val=bad_val):
+                _common.save_workspace_cache(
+                    self.data_dir,
+                    "qa-repo",
+                    {"workspaceId": "qa-repo", "online": True, "guardRules": bad_val},
+                )
+                p_guard, _ = run_hook(
+                    "pre_tool_guard.py",
+                    {**self.payload, "toolCall": {"name": "edit_file", "args": {"Path": "/tmp/qa-repo/src/app.py"}}},
+                    self.data_dir,
+                )
+                self.assertEqual(p_guard.returncode, 0)
+                self.assertEqual(json.loads(p_guard.stdout), {"decision": "allow"})
+
+                p_start, _ = run_hook(
+                    "session_start.py",
+                    self.payload,
+                    self.data_dir,
+                    {"VECTIQS_API_URL": "http://127.0.0.1:1"},
+                )
+                self.assertEqual(p_start.returncode, 0)
+                cached = _common.load_workspace_cache(self.data_dir, "qa-repo")
+                self.assertIsInstance(cached["guardRules"], list)
+
 
 if __name__ == "__main__":
     unittest.main()

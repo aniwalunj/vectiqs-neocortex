@@ -14,15 +14,15 @@ Follow this playbook to keep VectIQs reads sharp and writes fast, structured, an
 
 ## 1. Check Edition & Select the Right Layer
 
-Confirm the active edition from the `SessionStart` banner or `vectiqs_status` before querying edition-specific layers:
+Confirm the active edition from the `SessionStart` banner (authoritative — derived from the running engine's `/api/v1/config` flags; trust it over `vectiqs_status` if they disagree) or call `vectiqs_status` when no banner is present, before querying edition-specific layers:
 
 | Artifact / Need | Target Layer | Read Tool | Edition Support |
 | :--- | :--- | :--- | :--- |
 | ADR, stack choice, tradeoff, rationale | `decision` | `vectiqs_get_decisions` | All editions |
 | Reusable signature, fix pattern, convention | `code` | `vectiqs_get_code_symbols` | All editions |
 | Milestone, `bug_fix`, release, migration, blocker | `timeline` | `vectiqs_get_timeline` | All editions |
-| API spec, payload schema, policy, runbook | `documentation` | `vectiqs_get_documentation` | All editions |
-| Raw episodic dialogue history (read-mostly) | `conversation_stream` | `vectiqs_get_conversation_stream` | All editions |
+| API spec, payload schema, policy, runbook | `documentation` | `vectiqs_query_layer` (`layer: "documentation"`) | All editions |
+| Raw episodic dialogue history (read-mostly) | `conversation_stream` | `vectiqs_query_layer` (`layer: "conversation_stream"`) | All editions |
 | Pinned runtime, package, DB, SDK version | `version_registry` | `vectiqs_version_matrix` | **Code & Bundle only** |
 | Standing rule, constraint, user preference | `directive` | `vectiqs_directives` | **Omni & Bundle only** |
 | Real-world org, service, account, person, limit | `entity` | `vectiqs_entity_graph` | **Omni & Bundle only** |

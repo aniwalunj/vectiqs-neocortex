@@ -166,4 +166,4 @@ Grounded verbatim in `vectiqs/mcp/tools.py`, `vectiqs/memory/layers/registry.py`
 - **Supersede note:** Store canonicalizes `entity_name` and automatically marks older active entries for that name as `superseded` with `superseded_by` pointing to the new `registry_id`.
 
 ### 8. `conversation_stream`
-- Episodic raw dialogue turns; **never** uses `store_structured_direct`. Query via `vectiqs_get_conversation_stream` when inspecting past dialogue context.
+- Episodic raw dialogue turns; **never** uses `store_structured_direct`. Query via `vectiqs_query_layer` (`layer: "conversation_stream"`) when inspecting past dialogue context (works on both 10-tool and 12-tool CLI builds).

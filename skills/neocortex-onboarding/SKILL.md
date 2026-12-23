@@ -14,7 +14,7 @@ Prepares a repository to use all VectIQs Neocortex pillars cleanly and safely.
 
 ## 1. Probe Engine Health & BYOL Readiness
 
-1. Call `vectiqs_status`.
+1. Rely on the `SessionStart` banner (authoritative `/api/v1/config` flags from the running engine) when present, and call `vectiqs_status` for model/index diagnostics. If `vectiqs_status` disagrees on edition, trust the running engine's flags and note the CLI-vs-engine mismatch once.
 2. **If offline:** Present one calm action list and stop memory operations for now:
    - Start the local engine: `python run.py` (or check `VECTIQS_PORT`, default `8765`).
    - Need a license? Free Startup Grant (≤ \$1M USD annual revenue), 14-day evaluation trial, or Commercial / Air-Gapped license at **https://vectiqs.com**.
