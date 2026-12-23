@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VectIQs Neocortex Settings</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: var(--background, #ffffff);
+      --bg-card: var(--card, #f6f7f9);
+      --bg-subtle: #eceff4;
+      --text: var(--foreground, #17191c);
+      --text-muted: #5a6270;
+      --border: #d7dce3;
+      --accent: #2563eb;
+      --accent-bg: rgba(37, 99, 235, 0.12);
+      --ok: #15803d;
+      --ok-bg: rgba(21, 128, 61, 0.12);
+      --warn: #b45309;
+      --warn-bg: rgba(180, 83, 9, 0.12);
+      --bad: #b91c1c;
+      --bad-bg: rgba(185, 28, 28, 0.12);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--background, #14171c);
+        --bg-card: var(--card, #1c2128);
+        --bg-subtle: #262c36;
+        --text: var(--foreground, #e6ebf1);
+        --text-muted: #9aa4b2;
+        --border: #303744;
+        --accent: #60a5fa;
+        --accent-bg: rgba(96, 165, 250, 0.16);
+        --ok: #4ade80;
+        --ok-bg: rgba(74, 222, 128, 0.14);
+        --warn: #fbbf24;
+        --warn-bg: rgba(251, 191, 36, 0.14);
+        --bad: #f87171;
+        --bad-bg: rgba(248, 113, 113, 0.14);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.info { background: var(--accent-bg); color: var(--accent); }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 650;
+    }
+
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 480px) {
+      .modes { grid-template-columns: 1fr; }
+    }
+
+    .mode-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .mode-btn:hover { border-color: var(--accent); }
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+    .mode-btn.active[data-mode="deny"] {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+    }
+    .mode-btn.active[data-mode="turbo"] {
+      border-color: var(--warn);
+      background: var(--warn-bg);
+    }
+    .mode-name { font-weight: 650; font-size: 13px; margin-bottom: 3px; }
+    .mode-desc { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+
+    .note {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+    }
+    .note.warn { background: var(--warn-bg); color: var(--warn); }
+
+    .row-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 480px) {
+      .row-grid { grid-template-columns: 1fr; }
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 550;
+    }
+    label.field span.hint {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    input[type="number"], textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+    }
+
+    button.btn {
+      appearance: none;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn:hover { border-color: var(--accent); }
+    button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.btn.danger { color: var(--bad); border-color: var(--bad); background: transparent; }
+    button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .kv-list {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 12px;
+      font-size: 12px;
+    }
+    .kv-k { color: var(--text-muted); }
+    .kv-v {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      word-break: break-word;
+    }
+
+    .ws-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ws-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toast { font-size: 11.5px; font-weight: 600; min-height: 16px; }
+    .toast.ok { color: var(--ok); }
+    .toast.warn { color: var(--warn); }
+    .toast.bad { color: var(--bad); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title-group">
+        <h1>VectIQs Neocortex Settings</h1>
+        <div class="subtitle">Native UI sidecar — controls hooks &amp; cache directly (zero MCP tool clutter)</div>
+      </div>
+      <div class="header-actions">
+        <span id="statusPill" class="pill info"><span class="dot"></span>Loading…</span>
+        <button id="refreshBtn" class="btn" type="button">Refresh</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>PreToolUse Guard Mode</h2>
+      <div class="modes" role="radiogroup" aria-label="Guard mode">
+        <button class="mode-btn" type="button" role="radio" aria-checked="false" data-mode="ask">
+          <div class="mode-name">Ask (Default)</div>
+          <div class="mode-desc">Prompts for confirmation when an edit or command matches a cached rule.</div>
+        </button>
+        <button class="mode-btn" type="button" role="radio" aria-checked="false" data-mode="deny">
+          <div class="mode-name">Deny (Strict)</div>
+          <div class="mode-desc">Hard-blocks edits or commands that violate cached critical rules.</div>
+        </button>
+        <button class="mode-btn" type="button" role="radio" aria-checked="false" data-mode="turbo">
+          <div class="mode-name">Turbo</div>
+          <div class="mode-desc">Proceeds straight through without Neocortex prompts or blocks.</div>
+        </button>
+      </div>
+      <div id="envOverrideNote" class="note warn" style="display:none"></div>
+      <div class="note">
+        <strong>Note:</strong> <em>Turbo</em> only skips Neocortex's hook prompt/block. Antigravity's built-in sandbox and OS permissions still apply. Toggle the entire plugin On/Off on the Plugins page.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Hook Cadence</h2>
+      <div class="row-grid">
+        <label class="field">
+          Stop Flight-Recorder Threshold
+          <input id="stopThreshold" type="number" min="1" max="50" value="3" />
+          <span class="hint">Edited files before a single end-of-turn memory nudge (1–50).</span>
+        </label>
+        <label class="field">
+          Rule Reminder Interval
+          <input id="reminderInterval" type="number" min="1" max="100" value="10" />
+          <span class="hint">Turns between sparse cached-rule reminders (1–100).</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Custom Protected Patterns (Optional)</h2>
+      <div class="row-grid">
+        <label class="field">
+          Protected Path Patterns
+          <textarea id="extraPaths" placeholder="One per line, e.g.&#10;vendor/&#10;migrations/applied/"></textarea>
+          <span class="hint">Checked on edit_file / write_file in Ask or Deny mode.</span>
+        </label>
+        <label class="field">
+          Blocked Command Patterns
+          <textarea id="extraCmds" placeholder="One per line, e.g.&#10;git push --force&#10;DROP TABLE"></textarea>
+          <span class="hint">Checked on run_command in Ask or Deny mode. Never enter secrets.</span>
+        </label>
+      </div>
+      <div class="footer-bar">
+        <span id="toast" class="toast"></span>
+        <button id="savePatternsBtn" class="btn primary" type="button">Save Changes</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Engine &amp; Local Cache</h2>
+      <div class="kv-list">
+        <div class="kv-k">Edition</div><div id="kvEdition" class="kv-v">—</div>
+        <div class="kv-k">Engine URL</div><div id="kvUrl" class="kv-v">—</div>
+        <div class="kv-k">Active Pillars</div><div id="kvPillars" class="kv-v">—</div>
+        <div class="kv-k">Skipped Layers</div><div id="kvSkipped" class="kv-v">—</div>
+        <div class="kv-k">Config / Data Dir</div><div id="kvDataDir" class="kv-v">—</div>
+      </div>
+      <div id="wsList" class="ws-list"></div>
+      <div class="footer-bar">
+        <span id="sessionStatesMeta" class="subtitle"></span>
+        <button id="clearCacheBtn" class="btn danger" type="button">Clear Local Cache</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const urlToken = new URLSearchParams(window.location.search).get("token") || "";
+      const state = {
+        dirtyPatterns: false,
+        opChain: Promise.resolve(),
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg, kind) {
+        const t = el("toast");
+        t.textContent = msg || "";
+        t.className = "toast " + (kind || "ok");
+      }
+
+      function clampInt(raw, min, max, fallback) {
+        const n = parseInt(raw, 10);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function parseLines(text) {
+        return String(text || "")
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function setBusy(isBusy) {
+        el("refreshBtn").disabled = isBusy;
+        el("savePatternsBtn").disabled = isBusy;
+        el("clearCacheBtn").disabled = isBusy;
+      }
+
+      function enqueue(fn) {
+        state.opChain = state.opChain.then(fn, fn);
+        return state.opChain;
+      }
+
+      async function apiFetch(relPath, method, bodyObj) {
+        const headers = {};
+        if (method !== "GET") {
+          headers["Content-Type"] = "application/json";
+          if (urlToken) headers["x-sidecar-token"] = urlToken;
+        }
+        const sep = relPath.includes("?") ? "&" : "?";
+        const target = method !== "GET" && urlToken
+          ? `${relPath}${sep}token=${encodeURIComponent(urlToken)}`
+          : relPath;
+        const res = await fetch(target, {
+          method,
+          headers,
+          body: bodyObj !== undefined ? JSON.stringify(bodyObj) : undefined,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      function render(payload, options) {
+        if (!payload || typeof payload !== "object") return;
+        const forceFields = Boolean(options && options.forceFields);
+        const cfg = payload.config || {};
+        const eng = payload.engine || {};
+        const cache = payload.cache || {};
+
+        const pill = el("statusPill");
+        if (eng.online) {
+          pill.className = "pill ok";
+          pill.innerHTML = '<span class="dot"></span>Online · ' + escapeHtml(eng.edition || "Engine");
+        } else {
+          pill.className = "pill bad";
+          pill.innerHTML = '<span class="dot"></span>Engine Offline';
+        }
+
+        const activeMode = payload.effectiveGuardMode || cfg.guardMode || "ask";
+        document.querySelectorAll(".mode-btn").forEach((btn) => {
+          const isActive = btn.getAttribute("data-mode") === activeMode;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-checked", isActive ? "true" : "false");
+        });
+
+        const envNote = el("envOverrideNote");
+        if (payload.guardModeEnvOverride) {
+          envNote.style.display = "block";
+          envNote.textContent =
+            "Environment override active: NEOCORTEX_GUARD_MODE=" +
+            payload.guardModeEnvOverride +
+            " currently overrides saved config.json.";
+        } else {
+          envNote.style.display = "none";
+        }
+
+        el("stopThreshold").value = cfg.stopEditThreshold ?? 3;
+        el("reminderInterval").value = cfg.reminderTurnInterval ?? 10;
+        if (forceFields || !state.dirtyPatterns) {
+          el("extraPaths").value = (cfg.extraPathPatterns || []).join("\n");
+          el("extraCmds").value = (cfg.extraCommandPatterns || []).join("\n");
+          if (forceFields) state.dirtyPatterns = false;
+        }
+
+        el("kvEdition").textContent = eng.online ? (eng.edition || "Engine") : "Offline";
+        el("kvUrl").textContent = eng.baseUrl || "http://127.0.0.1:8765";
+        el("kvPillars").textContent = Array.isArray(eng.activePillars) && eng.activePillars.length
+          ? eng.activePillars.map((p) => "Pillar " + p).join(", ")
+          : "—";
+        el("kvSkipped").textContent = Array.isArray(eng.skippedLayers) && eng.skippedLayers.length
+          ? eng.skippedLayers.join(", ")
+          : "None";
+        el("kvDataDir").textContent = cache.dataDir || "—";
+
+        const wsList = el("wsList");
+        wsList.innerHTML = "";
+        const workspaces = cache.workspaces || [];
+        if (workspaces.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "subtitle";
+          empty.textContent = "No cached workspaces yet. Start a session to populate guard rules.";
+          wsList.appendChild(empty);
+        } else {
+          workspaces.forEach((ws) => {
+            const item = document.createElement("div");
+            item.className = "ws-item";
+            const left = document.createElement("span");
+            left.innerHTML = "<strong>" + escapeHtml(ws.workspaceId) + "</strong> · " + escapeHtml(ws.edition || "Unknown");
+            const right = document.createElement("span");
+            right.className = "pill " + (ws.online ? "ok" : "warn");
+            right.textContent = (ws.ruleCount || 0) + " rule(s)";
+            item.appendChild(left);
+            item.appendChild(right);
+            wsList.appendChild(item);
+          });
+        }
+
+        el("sessionStatesMeta").textContent =
+          "Tracked session state files: " + (cache.sessionStateFiles ?? 0);
+
+        if (payload.lastAction) showToast(payload.lastAction, "ok");
+      }
+
+      function saveUpdates(updates, label, forceFields) {
+        return enqueue(async () => {
+          setBusy(true);
+          try {
+            const data = await apiFetch("./api/save", "POST", updates);
+            render(data, { forceFields: Boolean(forceFields) });
+            if (state.dirtyPatterns && !forceFields) {
+              showToast((label || "Saved.") + " (unsaved pattern changes remain)", "warn");
+            } else {
+              showToast(label || "Saved.", "ok");
+            }
+          } catch (err) {
+            showToast("Save failed: " + err.message, "bad");
+          } finally {
+            setBusy(false);
+          }
+        });
+      }
+
+      function refreshState(forceFields) {
+        return enqueue(async () => {
+          setBusy(true);
+          try {
+            const data = await apiFetch("./api/state", "GET");
+            render(data, { forceFields: Boolean(forceFields) });
+            showToast("Status refreshed.", "ok");
+          } catch (err) {
+            showToast("Refresh failed: " + err.message, "bad");
+          } finally {
+            setBusy(false);
+          }
+        });
+      }
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.getAttribute("data-mode");
+          saveUpdates({ guardMode: mode }, "Guard mode set to '" + mode + "'.");
+        });
+      });
+
+      el("stopThreshold").addEventListener("change", () => {
+        const val = clampInt(el("stopThreshold").value, 1, 50, 3);
+        saveUpdates({ stopEditThreshold: val }, "Stop threshold saved (" + val + ").");
+      });
+
+      el("reminderInterval").addEventListener("change", () => {
+        const val = clampInt(el("reminderInterval").value, 1, 100, 10);
+        saveUpdates({ reminderTurnInterval: val }, "Reminder interval saved (" + val + ").");
+      });
+
+      ["extraPaths", "extraCmds"].forEach((id) => {
+        el(id).addEventListener("input", () => {
+          state.dirtyPatterns = true;
+          showToast("Unsaved pattern changes.", "warn");
+        });
+      });
+
+      el("savePatternsBtn").addEventListener("click", () => {
+        saveUpdates(
+          {
+            stopEditThreshold: clampInt(el("stopThreshold").value, 1, 50, 3),
+            reminderTurnInterval: clampInt(el("reminderInterval").value, 1, 100, 10),
+            extraPathPatterns: parseLines(el("extraPaths").value),
+            extraCommandPatterns: parseLines(el("extraCmds").value),
+          },
+          "All settings saved.",
+          true
+        );
+      });
+
+      el("refreshBtn").addEventListener("click", () => refreshState(true));
+
+      el("clearCacheBtn").addEventListener("click", () => {
+        enqueue(async () => {
+          setBusy(true);
+          try {
+            const data = await apiFetch("./api/clear-cache", "POST", {});
+            render(data, { forceFields: false });
+          } catch (err) {
+            showToast("Clear failed: " + err.message, "bad");
+          } finally {
+            setBusy(false);
+          }
+        });
+      });
+
+      refreshState(true);
+    })();
+  </script>
+</body>
+</html>

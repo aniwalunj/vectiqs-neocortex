@@ -1,0 +1,21 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "Neocortex Settings",
+  "description": "Configure VectIQs Neocortex guard mode (ask / deny / turbo), hook thresholds, custom protected patterns, and local cache.",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  },
+  "ui_config": {
+    "display_name": "Neocortex Settings",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Neocortex Settings"
+      }
+    ]
+  }
+}

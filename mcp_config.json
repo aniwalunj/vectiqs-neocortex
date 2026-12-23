@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vectiqs-neocortex": {
+      "command": "vectiqs",
+      "args": ["mcp"]
+    }
+  }
+}

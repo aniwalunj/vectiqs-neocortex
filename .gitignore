@@ -1,0 +1,29 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Local plugin runtime cache / state
+.cache/
+.neocortex_data/
+*.tmp
+
+# UI build artifacts (if rebuilding ui/settings.html)
+node_modules/
+
+# Raw design source files (compiled asset lives at assets/logo.png)
+Logos & Assets/
+

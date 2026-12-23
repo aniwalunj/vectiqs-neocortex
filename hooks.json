@@ -1,0 +1,49 @@
+{
+  "vectiqs-neocortex": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 scripts/session_start.py",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 scripts/pre_invocation.py",
+        "timeout": 2
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command|edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 scripts/pre_tool_guard.py",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command|edit_file|write_file|call_mcp_tool|.*vectiqs_store_memory",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 scripts/post_tool_observe.py",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 scripts/stop_check.py",
+        "timeout": 2
+      }
+    ]
+  }
+}
