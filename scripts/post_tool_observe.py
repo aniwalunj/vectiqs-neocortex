@@ -43,6 +43,7 @@ def main() -> None:
             state["editCount"] = 0
             state["editedFiles"] = []
             state["stopNudged"] = False
+            state["lastNudgedEditCount"] = 0
             dirty = True
         elif tool_name in ("edit_file", "write_file") and not error_text:
             state["memoryStored"] = False

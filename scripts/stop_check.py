@@ -40,10 +40,27 @@ def main() -> None:
 
         edit_count = int(state.get("editCount") or 0)
         memory_stored = bool(state.get("memoryStored"))
-        stop_nudged = bool(state.get("stopNudged"))
+        raw_last_nudged = state.get("lastNudgedEditCount")
+        if raw_last_nudged is None:
+            last_nudged = edit_count if state.get("stopNudged") else 0
+        else:
+            last_nudged = max(0, int(raw_last_nudged or 0))
+            if last_nudged == 0 and state.get("stopNudged") and edit_count >= threshold:
+                last_nudged = edit_count
 
-        if edit_count >= threshold and not memory_stored and not stop_nudged:
+        renudge_every = max(threshold, 10)
+        delta = edit_count - last_nudged
+        should_nudge = (
+            not memory_stored
+            and (
+                (last_nudged == 0 and edit_count >= threshold)
+                or (last_nudged > 0 and delta >= renudge_every)
+            )
+        )
+
+        if should_nudge:
             state["stopNudged"] = True
+            state["lastNudgedEditCount"] = edit_count
             _common.save_conv_state(data_dir, conv_id, state)
             files_preview = ", ".join(state.get("editedFiles") or [])
             files_note = f" ({files_preview})" if files_preview else ""

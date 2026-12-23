@@ -3,6 +3,11 @@
 All notable changes to **VectIQs Neocortex** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-23
+
+### Fixed
+- Upgraded `Stop` flight-recorder hook (`scripts/stop_check.py`, `_common.py`, `session_start.py`, `post_tool_observe.py`) from one-shot `stopNudged` to `lastNudgedEditCount`: fires at `stopEditThreshold` (default `3`) and re-nudges cleanly every `max(threshold, 10)` additional edits if no `vectiqs_store_memory` call has occurred (resetting on save and staying loop-safe).
+
 ## [1.0.1] - 2026-12-23
 
 ### Fixed

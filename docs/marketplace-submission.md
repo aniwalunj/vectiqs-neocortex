@@ -1,4 +1,4 @@
-# VectIQs Neocortex — Antigravity Marketplace Submission Dossier (`v1.0.1`)
+# VectIQs Neocortex — Antigravity Marketplace Submission Dossier (`v1.0.2`)
 
 Ready-to-paste metadata, disclosures, and review checklist for publishing **VectIQs Neocortex** to the Google Antigravity Plugin Marketplace.
 
@@ -10,7 +10,7 @@ Ready-to-paste metadata, disclosures, and review checklist for publishing **Vect
 | :--- | :--- |
 | **`name`** | `vectiqs-neocortex` |
 | **`displayName`** | `VectIQs Neocortex` |
-| **`version`** | `1.0.1` |
+| **`version`** | `1.0.2` |
 | **`author`** | `Aniket Walunj` (`https://vectiqs.com`) |
 | **`license`** | `Apache-2.0` *(plugin wrapper only; VectIQs Engine is BYOL)* |
 | **`homepage`** | `https://vectiqs.com` |
@@ -63,7 +63,7 @@ VectIQs Neocortex turns a passive VectIQs MCP server connection into an active, 
 
 ## 4. Pre-Submission Checklist
 
-- [x] `plugin.json` contains only documented top-level keys (`version: "1.0.1"`, `author: Aniket Walunj`).
+- [x] `plugin.json` contains only documented top-level keys (`version: "1.0.2"`, `author: Aniket Walunj`).
 - [x] `hooks.json` sits at plugin root and emits camelCase protojson.
 - [x] `LICENSE` (`Apache-2.0` + BYOL notice), `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md` present.
 - [x] GitHub Actions CI (`.github/workflows/qa.yml`) passing across Python `3.10` / `3.12` + Node `20`.

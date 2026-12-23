@@ -294,6 +294,7 @@ def load_conv_state(data_dir: Path, conversation_id: str) -> Dict[str, Any]:
         "editedFiles": [],
         "memoryStored": False,
         "stopNudged": False,
+        "lastNudgedEditCount": 0,
         "pendingErrorNudge": None,
         "nudgedErrorSignatures": [],
         "turnCount": 0,

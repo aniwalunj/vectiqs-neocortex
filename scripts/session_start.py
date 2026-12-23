@@ -46,6 +46,7 @@ def main() -> None:
                 "editedFiles": [],
                 "memoryStored": False,
                 "stopNudged": False,
+                "lastNudgedEditCount": 0,
                 "pendingErrorNudge": None,
                 "nudgedErrorSignatures": [],
                 "turnCount": 0,

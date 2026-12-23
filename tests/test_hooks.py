@@ -391,6 +391,51 @@ class NeocortexHooksTest(unittest.TestCase):
         )
         self.assertEqual(json.loads(proc_stop2.stdout)["decision"], "stop")
 
+        # 9 more edits (12 total, delta=9 < 10) must NOT re-nudge yet
+        for idx in range(3, 12):
+            run_hook(
+                "post_tool_observe.py",
+                {
+                    **self.base_payload,
+                    "toolCall": {"name": "edit_file", "args": {"Path": f"/tmp/demo-repo/src/f{idx}.py"}},
+                },
+                self.data_dir,
+            )
+        proc_stop_quiet, _ = run_hook(
+            "stop_check.py",
+            {
+                **self.base_payload,
+                "continuationActive": False,
+                "terminationReason": "NO_TOOL_CALL",
+                "fullyIdle": True,
+            },
+            self.data_dir,
+        )
+        self.assertEqual(json.loads(proc_stop_quiet.stdout)["decision"], "stop")
+
+        # 10th extra edit (13 total, delta=10) re-nudges once cleanly
+        run_hook(
+            "post_tool_observe.py",
+            {
+                **self.base_payload,
+                "toolCall": {"name": "edit_file", "args": {"Path": "/tmp/demo-repo/src/f12.py"}},
+            },
+            self.data_dir,
+        )
+        proc_stop_renudge, _ = run_hook(
+            "stop_check.py",
+            {
+                **self.base_payload,
+                "continuationActive": False,
+                "terminationReason": "NO_TOOL_CALL",
+                "fullyIdle": True,
+            },
+            self.data_dir,
+        )
+        out_renudge = json.loads(proc_stop_renudge.stdout)
+        self.assertEqual(out_renudge["decision"], "continue")
+        self.assertIn("13 edits", out_renudge["reason"])
+
         # Recording vectiqs_store_memory via call_mcp_tool clears checkpoint requirement
         run_hook(
             "post_tool_observe.py",

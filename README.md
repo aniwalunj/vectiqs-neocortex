@@ -1,4 +1,4 @@
-# VectIQs Neocortex (`v1.0.1`)
+# VectIQs Neocortex (`v1.0.2`)
 
 **VectIQs Neocortex** is the official, free-to-install **Google Antigravity plugin** that turns a passive VectIQs MCP connection into an **active, edition-aware, 7-pillar engineering memory system**—complete with deterministic lifecycle hooks, 3 read-only specialist subagents, and a native **Neocortex Settings** sidecar panel.
 
@@ -8,7 +8,7 @@
 
 ---
 
-## What's Included (`v1.0.1` — Marketplace Release)
+## What's Included (`v1.0.2` — Marketplace Release)
 
 | Component | File(s) | Purpose |
 | :--- | :--- | :--- |
@@ -155,7 +155,8 @@ node -e "const fs=require('fs'),h=fs.readFileSync('sidecars/neocortex-settings/i
 
 ## Release History & Status
 
-- **`v1.0.1` (Current — GA):** Dual-theme vector SVG logo (`assets/logo.svg` + `logo-dark.svg`/`logo-light.svg`), `mem` MCP server key (`agy plugin validate --strict` passing with 0 warnings across all 12 tools), and canonical Apache-2.0 `LICENSE` + `NOTICE` split.
+- **`v1.0.2` (Current — GA):** `Stop` hook re-nudges every `max(threshold, 10)` additional un-checkpointed edits via `lastNudgedEditCount` instead of firing only once per session.
+- **`v1.0.1`:** Dual-theme vector SVG logo (`assets/logo.svg` + `logo-dark.svg`/`logo-light.svg`), `mem` MCP server key (`agy plugin validate --strict` passing with 0 warnings across all 12 tools), and canonical Apache-2.0 `LICENSE` + `NOTICE` split.
 - **`v1.0.0`:** Marketplace launch package (`CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`, GitHub Actions CI, `docs/marketplace-submission.md`), `author: Aniket Walunj`, `vectiqs.com/documentation` integration, and companion `vectiqs_status` `/api/v1/config` fix.
 - **`v0.3.0`:** Specialist subagents (`architecture-auditor`, `memory-librarian`, `regression-detective`), cross-edition QA matrix, glob/cache hardening, and live read-only QA runbook.
 - **`v0.2.0`:** Deterministic lifecycle hooks, caching, `ask`/`deny`/`turbo` modes, and native UI sidecar (`sidecars/neocortex-settings/`).
