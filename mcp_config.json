@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "vectiqs-neocortex": {
+    "mem": {
       "command": "vectiqs",
       "args": ["mcp"]
     }

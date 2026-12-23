@@ -175,9 +175,13 @@ class NeocortexManifestAndAgentsTest(unittest.TestCase):
     def test_mcp_config_non_colliding_server_key(self) -> None:
         cfg = json.loads((ROOT / "mcp_config.json").read_text(encoding="utf-8"))
         servers = cfg.get("mcpServers", {})
-        self.assertIn("vectiqs-neocortex", servers)
+        self.assertIn("mem", servers)
         self.assertNotIn("vectiqs", servers)
-        srv = servers["vectiqs-neocortex"]
+        # Ensure namespaced tool names stay <= 64 chars (agy plugin validate --strict rule)
+        prefix = f"mcp_vectiqs-neocortex_mem_"
+        longest_tool = "vectiqs_get_conversation_stream"
+        self.assertLessEqual(len(prefix + longest_tool), 64)
+        srv = servers["mem"]
         self.assertEqual(srv["command"], "vectiqs")
         self.assertEqual(srv["args"], ["mcp"])
 

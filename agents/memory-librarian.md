@@ -42,7 +42,7 @@ You are the **memory curation and onboarding specialist** for **VectIQs Neocorte
 
 ## 2. Query Existing Records First (10/12-Tool Safe)
 
-Before proposing or executing any write, check active memory using the VectIQs Neocortex MCP server (`vectiqs-neocortex_vectiqs-neocortex`, or whichever namespaced `vectiqs-neocortex` server appears in your tool list — call the MCP tool directly or via `call_mcp_tool`, whichever your runtime exposes) so duplicates and conflicts are avoided:
+Before proposing or executing any write, check active memory using the VectIQs Neocortex MCP server (`vectiqs-neocortex_mem`, or whichever namespaced `vectiqs-neocortex` server appears in your tool list — call the MCP tool directly or via `call_mcp_tool`, whichever your runtime exposes) so duplicates and conflicts are avoided:
 
 - `vectiqs_get_decisions` (`decision`)
 - `vectiqs_get_code_symbols` (`code`)

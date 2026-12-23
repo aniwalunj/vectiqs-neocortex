@@ -13,7 +13,7 @@
 | Component | File(s) | Purpose |
 | :--- | :--- | :--- |
 | Manifest | `plugin.json` | Strict Antigravity metadata + dual-theme vector `assets/logo.svg` (256×256 padded square, auto-switches `#000000` / `#FFFFFF` via `prefers-color-scheme`; standalone `logo-dark.svg` & `logo-light.svg` also included) |
-| MCP Bridge | `mcp_config.json` | Connects `vectiqs mcp` (`vectiqs-neocortex` — 10–12 VectIQs tools depending on CLI build; uses `vectiqs_query_layer` directly for `documentation` & `conversation_stream`) |
+| MCP Bridge | `mcp_config.json` | Connects `vectiqs mcp` (`vectiqs-neocortex_mem` — all 12 VectIQs tools safely under the 64-character MCP name limit; rules/skills/agents also use `vectiqs_query_layer` directly for `documentation` & `conversation_stream`) |
 | Mandatory Rules | `rules/AGENTS.md` | Always-on 7-pillar contract, edition-truth precedence, write & secret hygiene, specialist delegation table |
 | Skills (4) | `skills/*/SKILL.md` | `neocortex-memory-ops` (+ schema ref), `neocortex-version-sync`, `neocortex-spec-and-adr-audit`, `neocortex-onboarding` |
 | Specialist Subagents (3) | `agents/*.md` | `architecture-auditor`, `memory-librarian`, `regression-detective` (subagent-only, zero workspace file edits, 10/12-tool safe) |
@@ -121,7 +121,7 @@ All 3 agents ship as subagent-only (`subagent: true`, `mainAgent: false`) with r
 | `regression-detective` | Cross-references stack traces against `code` symbols and `timeline` (`bug_fix`) before proposing a minimal fix and draft post-verification `bug_fix` payload. |
 
 > **CLI vs. Engine Compatibility Notes:**
-> - **10–12 MCP tools:** Older CLI builds or stale Antigravity MCP schema caches may expose only 10 tools (omitting `vectiqs_get_documentation` and `vectiqs_get_conversation_stream`) even when `vectiqs mcp` emits all 12 over `tools/list`. All Neocortex rules, skills, and subagents call `vectiqs_query_layer` directly for those two layers so they work reliably in both environments.
+> - **10–12 MCP tools:** Previously, the server key `vectiqs-neocortex` created a 40-char prefix (`mcp_vectiqs-neocortex_vectiqs-neocortex_`), exceeding the 64-char limit for `vectiqs_get_documentation` (65 chars) and `vectiqs_get_conversation_stream` (71 chars). Shortening the server key to `mem` (`mcp_vectiqs-neocortex_mem_`, 26 chars) loads all 12 tools cleanly; all rules, skills, and subagents also call `vectiqs_query_layer` directly as extra protection.
 > - **Edition-truth precedence:** `vectiqs_status` in VectIQs CLI v1.0.0 reads the local CLI package's `CURRENT_EDITION` rather than `/api/v1/config`. Neocortex treats the `SessionStart` banner (from the running HTTP engine's `/api/v1/config` flags) as authoritative and logs a `WARN` if they disagree.
 
 ## Hook Design & Fail-Open Guarantee

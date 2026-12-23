@@ -41,9 +41,9 @@ Automated coverage:
    - The running HTTP engine on `http://127.0.0.1:8765/api/v1/config` returns `version_registry_memory_enabled: true` (no `directive`/`entity` flags) → **`VectIQs Code`**.
    - Installed CLI `/Users/aniket/miniforge3/bin/vectiqs` reads compiled-in `CURRENT_EDITION` inside `vectiqs_status` rather than `/api/v1/config` flags, so it reports **`VectIQs Omni`**.
    - **Neocortex mitigation:** `SessionStart`, `rules/AGENTS.md`, and all 3 specialist agents treat the **running HTTP engine `/api/v1/config` flags** as authoritative and emit a `WARN` noting any CLI-vs-engine mismatch.
-2. **10-tool vs. 12-tool MCP schema visibility:**
-   - Both repo source (`vectiqs/mcp/tools.py`) and live stdio `tools/list` on `/Users/aniket/miniforge3/bin/vectiqs mcp` expose all 12 MCP tools, while Antigravity's cached MCP schema directory (`/Users/aniket/.gemini/antigravity/mcp/vectiqs-neocortex_vectiqs-neocortex/`) may expose only 10 (omitting `vectiqs_get_documentation` and `vectiqs_get_conversation_stream`) until refreshed (or on older CLI builds).
-   - **Neocortex mitigation:** All 3 specialist agents, `rules/AGENTS.md`, and the skills call `vectiqs_query_layer` directly for `documentation` and `conversation_stream` so they work reliably in both 10-tool and 12-tool environments.
+2. **10-tool vs. 12-tool MCP schema visibility (ROOT CAUSE FIXED):**
+   - With the old server key `vectiqs-neocortex`, Antigravity built a 40-char prefix (`mcp_vectiqs-neocortex_vectiqs-neocortex_`), pushing `vectiqs_get_documentation` (65 chars) and `vectiqs_get_conversation_stream` (71 chars) over Antigravity's 64-char tool name limit — dropping those 2 tools silently!
+   - Shortening the server key in `mcp_config.json` to `mem` (`mcp_vectiqs-neocortex_mem_`, 26 chars) brings the longest tool to 57 chars so all 12 tools load cleanly and `agy plugin validate --strict` passes with 0 warnings. All agents/rules/skills still use `vectiqs_query_layer` directly as defense in depth.
 
 ---
 
