@@ -7,7 +7,7 @@ These rules are active while the **VectIQs Neocortex** plugin is enabled. They t
 ## 1. Startup, Workspace Scoping & Edition Awareness
 
 - **Workspace `conversation_id`:** Default `conversation_id` strictly to the active workspace folder basename (matching the `SessionStart` banner, if shown). **Do not** query `default` or sibling workspace `conversation_id`s unless the user explicitly asks to search other projects/scopes. Use an isolated thread ID only when the user explicitly requests a sandboxed/private session.
-- **Edition detection:** Rely on the `SessionStart` status banner when present; otherwise call `vectiqs_status` once at the start of a non-trivial task. Gate queries strictly by active edition:
+- **Edition detection & precedence:** Rely on the `SessionStart` status banner (derived directly from the running HTTP engine's `/api/v1/config` flags) as the **authoritative edition**. If `vectiqs_status` disagrees with the `SessionStart` banner (because older `vectiqs` CLI builds read local compiled-in `CURRENT_EDITION` instead of `/api/v1/config`), **trust the running HTTP engine** and note the mismatch once concisely. If no banner is present, call `vectiqs_status` once at the start of a non-trivial task. Gate queries strictly by active edition:
   - **VectIQs Code:** Active layers = `decision`, `code`, `timeline`, `documentation`, `conversation_stream`, `version_registry`. **Skip** `directive` and `entity` queries.
   - **VectIQs Omni:** Active layers = `decision`, `code`, `timeline`, `documentation`, `conversation_stream`, `directive`, `entity`. **Skip** `version_registry` queries.
   - **Full Suite Bundle:** All **8** layers and all **7** pillars are active.
@@ -23,7 +23,7 @@ Query the relevant layer **before** planning, editing, integrating, or guessing:
 4. **Bug & Regression Recall (`code` + `timeline`):** On repeated test failures, build errors, or runtime exceptions, call `vectiqs_get_code_symbols` and `vectiqs_get_timeline` (`event_type: "bug_fix"`) before brute-forcing fixes. After verifying a non-trivial fix, store the root cause and minimal working pattern.
 5. **Inviolable Directive Shield (`directive` — *Omni & Bundle only*):** At task start and before destructive commands, sensitive edits, or subagent delegation, call `vectiqs_directives`. Persist explicit user rules, constraints, and preferences immediately in-thread.
 6. **Third-Party Service & Infrastructure Registry (`entity` — *Omni & Bundle only*):** Before integrating external SDKs, webhooks, billing, auth, storage, or cloud infrastructure, call `vectiqs_entity_graph` to check approved providers, accounts, environments, and limits. **Treat `entity` strictly as real-world entities/services/organizations/accounts—never as a code AST call-graph.**
-7. **Spec & API Contract Sync Guard (`documentation`):** Before creating or changing API endpoints, request/response payloads, database schemas, policies, or formal specs, call `vectiqs_get_documentation` (or `vectiqs_query_layer` with `layer: "documentation"` if the shortcut tool is disabled). Persist finalized or updated specs so docs and code stay synchronized.
+7. **Spec & API Contract Sync Guard (`documentation`):** Before creating or changing API endpoints, request/response payloads, database schemas, policies, or formal specs, call `vectiqs_query_layer` with `layer: "documentation"` (works on both 10-tool and 12-tool `vectiqs mcp` builds; `vectiqs_get_documentation` is an optional alias on 12-tool builds). Persist finalized or updated specs so docs and code stay synchronized.
 
 ## 3. Subagent Delegation Protocol
 
@@ -49,5 +49,15 @@ Load the matching skill when needed instead of guessing procedures:
 - **`neocortex-version-sync`** — parsing manifests/lockfiles into `version_registry` (*Code & Bundle*).
 - **`neocortex-spec-and-adr-audit`** — pre-edit/pre-merge `PASS / WARN / BLOCK` audit matrix.
 - **`neocortex-onboarding`** — first-time workspace setup, engine diagnostics, and optional `vectiqs watch`.
-- If `vectiqs_get_documentation` or `vectiqs_get_conversation_stream` is unavailable, call `vectiqs_query_layer` with `layer: "documentation"` or `"conversation_stream"`.
+- For `documentation` and `conversation_stream`, prefer `vectiqs_query_layer` with `layer: "documentation"` or `"conversation_stream"` directly (works across both 10-tool and 12-tool `vectiqs mcp` builds).
 - Hook settings (`guardMode`: `ask` / `deny` / `turbo`, `stopEditThreshold`, `reminderTurnInterval`, custom patterns) can be edited in the **Neocortex Settings** sidecar panel (surface `[Neocortex Settings](sidecar://vectiqs-neocortex/neocortex-settings/)` when relevant, or open from the right-hand side pane `+` menu) or directly in `$PLUGIN_DATA/config.json` (`NEOCORTEX_GUARD_MODE` overrides).
+
+## 7. Specialist Subagents
+
+Delegate targeted workflows to the bundled read-only specialists (always pass the workspace `conversation_id`, authoritative edition from `SessionStart`, and relevant active constraints):
+
+| Subagent | When to Delegate | Write Policy |
+| :--- | :--- | :--- |
+| **`architecture-auditor`** | Auditing a proposed plan, PR, or `git diff` against active ADRs, directives, API specs, locked versions, service registries, and secret hygiene | Strictly read-only (no file edits, no memory writes); returns `PASS / WARN / BLOCK` matrix |
+| **`memory-librarian`** | Workspace onboarding, manifest/lockfile `version_registry` syncs, deduplicating stale records, or preparing clean handoff digests | No file edits; structured fast-path `vectiqs_store_memory` only (asks before > 5 writes) |
+| **`regression-detective`** | Repeated failing tests, build errors, or runtime exceptions before brute-forcing fixes | No file edits; checks `code` + `timeline` (`bug_fix`) first and returns a draft `bug_fix` payload for storage **after** verification |

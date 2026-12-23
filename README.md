@@ -1,23 +1,24 @@
-# VectIQs Neocortex (`v0.2.0`)
+# VectIQs Neocortex (`v0.3.0`)
 
-**VectIQs Neocortex** is the official, free-to-install **Google Antigravity plugin** that turns a passive VectIQs MCP connection into an **active, edition-aware, 7-pillar engineering memory system**—complete with deterministic lifecycle hooks and an interactive **Settings MCP App** panel.
+**VectIQs Neocortex** is the official, free-to-install **Google Antigravity plugin** that turns a passive VectIQs MCP connection into an **active, edition-aware, 7-pillar engineering memory system**—complete with deterministic lifecycle hooks, specialist custom subagents, and a native **Neocortex Settings** sidecar panel.
 
 > **Bring Your Own License (BYOL) · Zero IP:** This plugin contains **zero** VectIQs engine source code, extraction logic, or database schemas. It connects to your running self-hosted VectIQs Engine v1.0.0 (`http://127.0.0.1:8765`).
 > Need a license? Get a **Free Startup Grant** (≤ \$1M USD annual revenue), **14-day evaluation trial**, or **Commercial / Air-Gapped license** at **https://vectiqs.com**.
 
 ---
 
-## What's Included (`v0.2.0` — Phases 1 + 2 + Settings Panel)
+## What's Included (`v0.3.0` — Phases 1 + 2 + 3 + Settings Sidecar)
 
 | Component | File(s) | Purpose |
 | :--- | :--- | :--- |
 | Manifest | `plugin.json` | Strict Antigravity metadata + `assets/logo.png` (281×281 padded transparent PNG) |
-| MCP Bridge | `mcp_config.json` | Connects `vectiqs mcp` (`vectiqs-neocortex` — 12 VectIQs tools) |
-| Mandatory Rules | `rules/AGENTS.md` | Always-on 7-pillar contract, edition gating, write & secret hygiene |
+| MCP Bridge | `mcp_config.json` | Connects `vectiqs mcp` (`vectiqs-neocortex` — 10–12 VectIQs tools depending on CLI build; uses `vectiqs_query_layer` directly for `documentation` & `conversation_stream`) |
+| Mandatory Rules | `rules/AGENTS.md` | Always-on 7-pillar contract, edition-truth precedence, write & secret hygiene, specialist delegation table |
 | Skills (4) | `skills/*/SKILL.md` | `neocortex-memory-ops` (+ schema ref), `neocortex-version-sync`, `neocortex-spec-and-adr-audit`, `neocortex-onboarding` |
+| Specialist Subagents (3) | `agents/*.md` | `architecture-auditor`, `memory-librarian`, `regression-detective` (subagent-only, zero workspace file edits, 10/12-tool safe) |
 | Lifecycle Hooks | `hooks.json` + `scripts/*.py` | `SessionStart`, `PreInvocation`, `PreToolUse`, `PostToolUse`, `Stop` (pure Python 3 stdlib, zero pip deps) |
 | Settings UI Sidecar | `sidecars/neocortex-settings/` | Native Antigravity UI sidecar (`sidecar://vectiqs-neocortex/neocortex-settings/`) — controls guard mode (`ask`/`deny`/`turbo`), thresholds, custom patterns & cache with zero MCP tool clutter |
-| Tests | `tests/test_hooks.py` | Pure stdlib `unittest` suite with mock VectIQs HTTP server & latency assertions |
+| QA & Tests | `tests/*.py`, `docs/phase-3-qa-matrix.md` | Pure stdlib `unittest` suites covering hooks, manifest/agent validation, and 4-edition + degraded cross-edition QA matrix |
 
 ---
 
@@ -108,9 +109,23 @@ vectiqs watch "/path/to/your/repo" --conversation-id "your-repo"
 
 ---
 
+## Specialist Subagents (`v0.3.0`)
+
+All 3 agents ship as subagent-only (`subagent: true`, `mainAgent: false`) with read-only workspace permissions plus `call_mcp_tool` (no `edit_file` / `write_file`).
+
+| Agent | Role |
+| :--- | :--- |
+| `architecture-auditor` | Read-only compliance reviewer returning a cited `PASS / WARN / BLOCK` matrix across ADRs, directives, API specs, locked versions, service registries, and secret hygiene. |
+| `memory-librarian` | Curates, deduplicates, seeds baseline manifests/specs/service registries, and writes fast-path checkpoints (asks before > 5 writes; scrubs secrets). |
+| `regression-detective` | Cross-references stack traces against `code` symbols and `timeline` (`bug_fix`) before proposing a minimal fix and draft post-verification `bug_fix` payload. |
+
+> **CLI vs. Engine Compatibility Notes:**
+> - **10–12 MCP tools:** Some installed `vectiqs` CLI builds omit `vectiqs_get_documentation` and `vectiqs_get_conversation_stream`. All Neocortex subagents call `vectiqs_query_layer` directly for those two layers so they work reliably on every build.
+> - **Edition-truth precedence:** `vectiqs_status` in VectIQs CLI v1.0.0 reads the local CLI package's `CURRENT_EDITION` rather than `/api/v1/config`. Neocortex treats the `SessionStart` banner (from the running HTTP engine's `/api/v1/config` flags) as authoritative and logs a `WARN` if they disagree.
+
 ## Hook Design & Fail-Open Guarantee
 
-- **Zero external dependencies:** All scripts use pure Python 3 stdlib (including the Settings MCP App UI, which speaks SEP-1865 JSON-RPC directly with zero `node_modules`).
+- **Zero external dependencies:** All hook scripts use pure Python 3 stdlib; the **Neocortex Settings** panel runs as a native Antigravity UI sidecar (`sidecars/neocortex-settings/`) using Node built-ins and Antigravity's preinstalled `sidecar_sdk`. *(Legacy `scripts/settings_app_server.py` and `ui/settings.html` remain untouched solely for backwards test compatibility.)*
 - **Fail-open resilience:** Offline engine, timeouts, 401s, or malformed JSON never crash or hang Antigravity.
 - **Fast hot paths:** Only `SessionStart` (and manual refresh in Settings) touches HTTP (`0.3s` `/health` + `0.3s` `/api/v1/config` + best-effort `1.2s` `/v1/memory/extract`). `PreInvocation`, `PreToolUse`, `PostToolUse`, and `Stop` are strictly cache-only.
 - **Loop-safe `Stop` hook:** Checks `continuationActive`, `terminationReason == "NO_TOOL_CALL"`, `fullyIdle`, `editCount >= stopEditThreshold`, `not memoryStored`, and `not stopNudged`.
@@ -121,12 +136,13 @@ vectiqs watch "/path/to/your/repo" --conversation-id "your-repo"
 
 ```bash
 python3 -m unittest discover -s tests -v
+node --check sidecars/neocortex-settings/main.mjs
 ```
 
 ---
 
 ## Roadmap
 
-- **Phase 2 (`v0.2.0`) — Complete:** Deterministic hooks, caching, `ask`/`deny`/`turbo` modes, and companion Settings MCP App panel.
-- **Phase 3 (`v0.3.0`):** Specialist `agents/` (`architecture-auditor.md`, `memory-librarian.md`, `regression-detective.md`) + full cross-edition live QA matrix.
+- **Phase 2 (`v0.2.0`) — Complete:** Deterministic hooks, caching, `ask`/`deny`/`turbo` modes, and native UI sidecar (`sidecars/neocortex-settings/`).
+- **Phase 3 (`v0.3.0`) — Complete:** Specialist `agents/` (`architecture-auditor.md`, `memory-librarian.md`, `regression-detective.md`), automated cross-edition QA matrix (Code / Omni / Bundle / Offline + degraded states), and live read-only QA runbook (`docs/phase-3-qa-matrix.md`).
 - **Phase 4 (`v1.0.0`):** Dual-theme logo polish (optional), Marketplace submission, and `vectiqs.com` docs integration.
