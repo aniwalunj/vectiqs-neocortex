@@ -232,12 +232,12 @@ class NeocortexHooksTest(unittest.TestCase):
             "toolCall": {"name": "edit_file", "args": {"Path": "/tmp/demo-repo/src/app.py"}},
         }
 
-        # Default mode: ask
+        # Default mode: ask (emits force_ask to prompt even under Antigravity Turbo preset)
         proc, ms = run_hook("pre_tool_guard.py", edit_vendor, self.data_dir)
         self.assertEqual(proc.returncode, 0)
         self.assertLess(ms, 200)
         out = json.loads(proc.stdout)
-        self.assertEqual(out["decision"], "ask")
+        self.assertEqual(out["decision"], "force_ask")
         self.assertIn("vendor/", out["reason"])
 
         # Command match in deny mode via env
@@ -256,12 +256,12 @@ class NeocortexHooksTest(unittest.TestCase):
         proc_turbo, _ = run_hook("pre_tool_guard.py", edit_vendor, self.data_dir)
         self.assertEqual(json.loads(proc_turbo.stdout), {"decision": "allow"})
 
-        # Invalid mode falls back safely to ask
+        # Invalid mode falls back safely to ask (emits force_ask)
         (self.data_dir / "config.json").write_text(
             json.dumps({"guardMode": "nonsense"}), encoding="utf-8"
         )
         proc_invalid, _ = run_hook("pre_tool_guard.py", edit_vendor, self.data_dir)
-        self.assertEqual(json.loads(proc_invalid.stdout)["decision"], "ask")
+        self.assertEqual(json.loads(proc_invalid.stdout)["decision"], "force_ask")
 
         # Benign edit allowed
         proc_ok, _ = run_hook("pre_tool_guard.py", benign_edit, self.data_dir)

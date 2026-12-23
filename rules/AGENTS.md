@@ -6,7 +6,7 @@ These rules are active while the **VectIQs Neocortex** plugin is enabled. They t
 
 ## 1. Startup, Workspace Scoping & Edition Awareness
 
-- **Workspace `conversation_id`:** Default `conversation_id` to the active workspace folder basename (matching the `SessionStart` banner, if shown). Use an isolated thread ID only when the user explicitly requests a sandboxed/private session.
+- **Workspace `conversation_id`:** Default `conversation_id` strictly to the active workspace folder basename (matching the `SessionStart` banner, if shown). **Do not** query `default` or sibling workspace `conversation_id`s unless the user explicitly asks to search other projects/scopes. Use an isolated thread ID only when the user explicitly requests a sandboxed/private session.
 - **Edition detection:** Rely on the `SessionStart` status banner when present; otherwise call `vectiqs_status` once at the start of a non-trivial task. Gate queries strictly by active edition:
   - **VectIQs Code:** Active layers = `decision`, `code`, `timeline`, `documentation`, `conversation_stream`, `version_registry`. **Skip** `directive` and `entity` queries.
   - **VectIQs Omni:** Active layers = `decision`, `code`, `timeline`, `documentation`, `conversation_stream`, `directive`, `entity`. **Skip** `version_registry` queries.

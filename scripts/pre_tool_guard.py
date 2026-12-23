@@ -81,9 +81,12 @@ def main() -> None:
             if _common.match_pattern(target_value, pattern, kind=target_kind):
                 layer = rule.get("layer", "directive")
                 source = rule.get("source", pattern)
+                # Use force_ask so Neocortex's Ask mode still prompts even when
+                # Antigravity's global permissionPreset is Turbo / Always Allow.
+                decision = "force_ask" if guard_mode == "ask" else guard_mode
                 _common.emit_json(
                     {
-                        "decision": guard_mode,
+                        "decision": decision,
                         "reason": (
                             f"VectIQs Neocortex [{layer}]: matched protected {target_kind} "
                             f"'{pattern}'. Rule: {source}"
