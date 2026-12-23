@@ -436,6 +436,27 @@ class CrossEditionQAMatrixTest(unittest.TestCase):
                 cached = _common.load_workspace_cache(self.data_dir, "qa-repo")
                 self.assertIsInstance(cached["guardRules"], list)
 
+    def test_glob_boundaries_list_rules_and_pattern_dedup(self) -> None:
+        # Segment-boundary glob matching prevents false positives like /app/notsecrets/key.json
+        self.assertTrue(_common.match_pattern("/app/secrets/key.json", "secrets/*", kind="path"))
+        self.assertTrue(_common.match_pattern("/app/secrets/sub/key.json", "secrets/*", kind="path"))
+        self.assertTrue(_common.match_pattern("secrets/key.json", "secrets/*", kind="path"))
+        self.assertFalse(_common.match_pattern("/app/notsecrets/key.json", "secrets/*", kind="path"))
+        self.assertTrue(_common.match_pattern("/app/migrations/001.sql", "migrations/*.sql", kind="path"))
+        self.assertFalse(_common.match_pattern("/app/notmigrations/001.sql", "migrations/*.sql", kind="path"))
+        self.assertTrue(_common.match_pattern("/app/config/.env", "*.env", kind="path"))
+
+        # List-shaped specialized_memories produce clean per-line source strings (not JSON array dumps)
+        rules = _common.compile_guard_rules(
+            {"directive": ["Never edit vendor/ directly.", "Never run `git reset --hard`"]}
+        )
+        self.assertEqual(len(rules), 2)
+        self.assertFalse(rules[0]["source"].startswith("["))
+
+        # Config deduplicates repeated patterns while preserving order
+        cfg = _common.normalize_config({"extraPathPatterns": ["vendor/", "secrets/*", "vendor/", "  "]})
+        self.assertEqual(cfg["extraPathPatterns"], ["vendor/", "secrets/*"])
+
 
 if __name__ == "__main__":
     unittest.main()

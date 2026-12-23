@@ -234,11 +234,16 @@ def normalize_config(raw: Dict[str, Any]) -> Dict[str, Any]:
     for key in ("extraPathPatterns", "extraCommandPatterns"):
         val = raw.get(key)
         if isinstance(val, list):
-            cfg[key] = [
-                item.strip()
-                for item in val
-                if isinstance(item, str) and item.strip()
-            ][:50]
+            deduped: List[str] = []
+            seen_items = set()
+            for item in val:
+                if not isinstance(item, str):
+                    continue
+                cleaned = item.strip()
+                if cleaned and cleaned not in seen_items:
+                    seen_items.add(cleaned)
+                    deduped.append(cleaned)
+            cfg[key] = deduped[:50]
         else:
             cfg[key] = []
     return cfg
@@ -417,7 +422,12 @@ def compile_guard_rules(spec_memories: Optional[Dict[str, Any]]) -> List[Dict[st
         raw_block = spec_memories.get(layer)
         if not raw_block:
             continue
-        text_block = raw_block if isinstance(raw_block, str) else json.dumps(raw_block)
+        if isinstance(raw_block, str):
+            text_block = raw_block
+        elif isinstance(raw_block, list):
+            text_block = "\n".join(str(item) for item in raw_block)
+        else:
+            text_block = json.dumps(raw_block)
         for line in text_block.splitlines():
             clean = line.strip(" -*•\t")
             if len(clean) < 10 or clean.startswith("---"):
@@ -518,9 +528,15 @@ def match_pattern(target: str, pattern: str, kind: str = "") -> bool:
     if p_low in t_low:
         return True
 
-    # Support glob patterns like '*.env' or 'migrations/*.sql' when not regex syntax.
+    # Support glob patterns like '*.env' or 'migrations/*.sql' with segment boundaries.
     if has_glob_meta and not has_regex_meta:
         base = Path(norm_target).name.lower()
+        if kind == "path":
+            if "/" not in p_low:
+                return fnmatch.fnmatch(base, p_low)
+            if p_low.startswith("/") or p_low.startswith("*"):
+                return fnmatch.fnmatch(t_low, p_low)
+            return fnmatch.fnmatch(t_low, p_low) or fnmatch.fnmatch(t_low, f"*/{p_low}")
         return fnmatch.fnmatch(t_low, p_low) or fnmatch.fnmatch(base, p_low) or fnmatch.fnmatch(t_low, f"*{p_low}*")
 
     if has_regex_meta or has_glob_meta:

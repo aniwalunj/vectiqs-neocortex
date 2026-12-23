@@ -375,7 +375,8 @@
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
       }
 
       function showToast(msg, kind) {
@@ -517,7 +518,14 @@
           try {
             const data = await apiFetch("./api/save", "POST", updates);
             render(data, { forceFields: Boolean(forceFields) });
-            if (state.dirtyPatterns && !forceFields) {
+            if (updates.guardMode && data.guardModeEnvOverride) {
+              showToast(
+                "Saved to config.json, but NEOCORTEX_GUARD_MODE=" +
+                  data.guardModeEnvOverride +
+                  " currently overrides it.",
+                "warn"
+              );
+            } else if (state.dirtyPatterns && !forceFields) {
               showToast((label || "Saved.") + " (unsaved pattern changes remain)", "warn");
             } else {
               showToast(label || "Saved.", "ok");
@@ -582,7 +590,7 @@
         );
       });
 
-      el("refreshBtn").addEventListener("click", () => refreshState(true));
+      el("refreshBtn").addEventListener("click", () => refreshState(false));
 
       el("clearCacheBtn").addEventListener("click", () => {
         enqueue(async () => {
